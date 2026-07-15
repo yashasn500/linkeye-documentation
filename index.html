@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkEye Documentation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        syne: ['Syne', 'sans-serif'],
+                        sans: ['DM Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            yellow: '#FFD230',
+                            teal: '#0F766E',
+                            tealLight: '#F0FDFA',
+                            blurple: '#5865F2', // Teams color
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.03)',
+                        'toggle': '0 2px 8px -2px rgba(0, 0, 0, 0.05)',
+                        'card': '0 1px 3px rgba(0,0,0,0.05), 0 10px 15px -5px rgba(0,0,0,0.02)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FFFFFF;
+            color: #0F172A;
+            -webkit-font-smoothing: antialiased;
+            overflow: hidden; 
+        }
+        
+        .bg-dot-grid {
+            background-color: #FFFFFF;
+            background-image: radial-gradient(#E2E8F0 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+        h1, h2, h3, h4, h5 { font-family: 'Syne', sans-serif; letter-spacing: -0.02em; }
+        
+        .fade-enter {
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .markdown h2 { font-size: 1.35rem; font-weight: 700; margin-top: 2.5rem; margin-bottom: 1rem; color: #0F172A; border-bottom: 1px solid #F1F5F9; padding-bottom: 0.5rem; }
+        .markdown h3 { font-size: 1.15rem; font-weight: 600; margin-top: 1.5rem; margin-bottom: 0.75rem; color: #1E293B; }
+        .markdown p { margin-bottom: 1.25rem; line-height: 1.7; color: #475569; font-size: 0.95rem; }
+        .markdown ul { list-style-type: none; margin-bottom: 1.5rem; padding-left: 0.5rem; }
+        .markdown ul li { position: relative; padding-left: 1.5rem; margin-bottom: 0.75rem; color: #475569; font-size: 0.95rem; }
+        .markdown ul li::before { content: ""; position: absolute; left: 0; top: 0.6rem; width: 6px; height: 6px; border-radius: 50%; background-color: #0F766E; }
+        
+        .markdown table { width: 100%; text-align: left; border-collapse: collapse; margin: 2rem 0; font-size: 0.875rem; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #E2E8F0; }
+        .markdown th { padding: 0.875rem 1rem; background-color: #F8FAFC; font-weight: 600; color: #334155; border-bottom: 1px solid #E2E8F0; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.75rem; }
+        .markdown td { padding: 0.875rem 1rem; border-bottom: 1px solid #F1F5F9; color: #475569; vertical-align: top; }
+        .markdown tbody tr:last-child td { border-bottom: none; }
+        .markdown tbody tr { transition: background-color 0.15s; }
+        .markdown tbody tr:hover { background-color: #F8FAFC; }
+
+        .markdown code { font-family: 'JetBrains Mono', monospace; font-size: 0.85em; background-color: #F1F5F9; padding: 0.2rem 0.4rem; border-radius: 0.375rem; color: #0F766E; border: 1px solid #E2E8F0; }
+
+        .nav-group-label {
+            font-size: 0.65rem; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem; padding-left: 0.75rem; margin-top: 1.5rem;
+        }
+        .nav-link {
+            transition: all 0.2s ease;
+            border-left: 2px solid transparent;
+            font-size: 0.875rem;
+            color: #475569;
+        }
+        .nav-link:hover {
+            background-color: #F8FAFC;
+            color: #0F172A;
+        }
+        .nav-link.active {
+            border-left-color: #0F766E;
+            background-color: #F0FDFA; 
+            color: #0F766E;
+            font-weight: 600;
+        }
+
+        /* Right Pane Component Styles */
+        .rp-card { @apply bg-white border border-slate-200 rounded-xl shadow-card overflow-hidden; }
+        .rp-hdr { @apply bg-slate-50 border-b border-slate-200 px-4 py-2 flex items-center gap-2; }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+
+    <header class="h-16 border-b border-slate-200 bg-white/80 backdrop-blur-md flex items-center justify-between px-6 flex-shrink-0 z-30 relative">
+        <!-- Logo -->
+        <div class="flex items-center gap-3 cursor-pointer w-[220px]">
+            <div class="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center shadow-sm">
+                <svg class="w-5 h-5 text-brand-yellow" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 12s4-8 10-8 10 8 10 8-4 8-10 8-10-8-10-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+            </div>
+            <span class="font-syne font-bold text-xl tracking-tight text-slate-900">LinkEye</span>
+            <span class="bg-slate-100 text-slate-500 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ml-1 border border-slate-200">Docs</span>
+        </div>
+
+        <!-- Top Toggle Division -->
+        <div class="hidden md:flex bg-slate-100/80 p-1 rounded-xl items-center gap-1 shadow-inner border border-slate-200/60">
+            <button onclick="switchTab('integration')" id="tab-integration" class="top-tab relative px-5 py-1.5 text-sm font-semibold rounded-lg text-slate-500 hover:text-slate-900 transition-all flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                Integration & Setup
+            </button>
+            <button onclick="switchTab('user_guide')" id="tab-user_guide" class="top-tab relative px-5 py-1.5 text-sm font-semibold rounded-lg text-slate-500 hover:text-slate-900 transition-all flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                User Guide
+            </button>
+            <button onclick="switchTab('release_notes')" id="tab-release_notes" class="top-tab relative px-5 py-1.5 text-sm font-semibold rounded-lg text-slate-500 hover:text-slate-900 transition-all flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Release Notes
+            </button>
+        </div>
+
+        <!-- Search -->
+        <div class="flex items-center justify-end w-[220px]">
+            <div class="relative group cursor-text hidden lg:block">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <svg class="w-4 h-4 text-slate-400 group-hover:text-brand-teal transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </div>
+                <input type="text" class="block w-56 pl-10 pr-12 py-1.5 border border-slate-200 rounded-lg bg-slate-50 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-teal focus:border-transparent transition-all group-hover:bg-white" placeholder="Search...">
+                <div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
+                    <span class="text-slate-400 font-mono text-[10px] border border-slate-200 rounded px-1.5 py-0.5 bg-white shadow-sm font-bold">⌘K</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+        
+        <!-- LEFT SIDEBAR -->
+        <aside class="w-[260px] border-r border-slate-200 bg-[#FAFAFA] flex flex-col flex-shrink-0 h-full overflow-y-auto hidden md:flex">
+            <div id="sidebar-content" class="px-3 py-6 pb-20">
+                <!-- Injected via JS -->
+            </div>
+        </aside>
+
+        <!-- CENTER CONTENT -->
+        <main class="flex-1 bg-white overflow-y-auto relative scroll-smooth bg-dot-grid" id="main-scroll">
+            <!-- Inner white container to sit on top of grid -->
+            <div class="max-w-4xl mx-auto bg-white min-h-full shadow-[0_0_40px_rgba(0,0,0,0.02)] border-x border-slate-100">
+                <div class="px-10 py-16 pb-32 fade-enter" id="main-content">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+        </main>
+
+        <!-- RIGHT PANE -->
+        <aside class="w-[340px] xl:w-[380px] border-l border-slate-200 bg-[#FAFAFA] flex flex-col flex-shrink-0 h-full overflow-y-auto hidden lg:flex">
+            <div id="right-pane-content" class="p-6 sticky top-0 fade-enter">
+                <!-- Injected via JS -->
+            </div>
+        </aside>
+
+    </div>
+
+    <script>
+        // Data Structure reflecting the finalized IA
+        const IA_TREE = {
+            integration: [
+                {
+                    group: "Getting Started",
+                    items: [
+                        { id: "arch", title: "System Architecture" },
+                        { id: "ports", title: "Network & Port Prerequisites" }
+                    ]
+                },
+                {
+                    group: "Data Collectors",
+                    items: [
+                        { id: "probes", title: "Deploying Internal Probes" },
+                        { id: "pops", title: "External Cloud PoPs" },
+                        { id: "uba", title: "Deploying UBA Agents" }
+                    ]
+                },
+                {
+                    group: "Asset Onboarding",
+                    items: [
+                        { id: "cmdb_over", title: "The CMDB Overview" },
+                        { id: "import", title: "Bulk Import (CSV)" },
+                        { id: "manual", title: "Manual Device Entry" }
+                    ]
+                },
+                {
+                    group: "Discovery & Protocols",
+                    items: [
+                        { id: "snmp", title: "Configuring SNMP Polling" },
+                        { id: "api", title: "Vendor API Integration" }
+                    ]
+                },
+                {
+                    group: "Agentic AI Setup",
+                    items: [
+                        { id: "siaa", title: "SIAA Engine Overview" },
+                        { id: "mcp", title: "MCP Server & LLM Connection" },
+                        { id: "teams", title: "NetClaw Teams Integration" }
+                    ]
+                },
+                {
+                    group: "Administration",
+                    items: [
+                        { id: "vendors", title: "Vendor & SLA Configuration" },
+                        { id: "alerts", title: "Alert Rules & Routing" },
+                        { id: "rbac", title: "RBAC & User Management" }
+                    ]
+                }
+            ],
+            user_guide: [
+                {
+                    group: "Dashboard",
+                    items: [
+                        { id: "home", title: "Portal Overview" }, // Home page
+                    ]
+                },
+                {
+                    group: "Pillar 1: Observability",
+                    items: [
+                        { id: "obs_dash", title: "Global Dashboards & Events" },
+                        { id: "obs_phys", title: "Campus & WAN Health" },
+                        { id: "obs_dx", title: "DX Monitoring" }
+                    ]
+                },
+                {
+                    group: "Pillar 2: Agentic NetOps",
+                    items: [
+                        { id: "agent_rca", title: "The RCA Agent" },
+                        { id: "agent_comp", title: "The Compliance Agent" }
+                    ]
+                },
+                {
+                    group: "Pillar 3: CMDB & Config",
+                    items: [
+                        { id: "cmdb_inv", title: "Asset Inventory" },
+                        { id: "cmdb_diff", title: "Configuration Management" }
+                    ]
+                },
+                {
+                    group: "Pillar 4: CIO Insights",
+                    items: [
+                        { id: "cio_trends", title: "Availability & Bandwidth" },
+                        { id: "cio_econ", title: "WAN Economics" },
+                        { id: "cio_report", title: "Executive Reporting" }
+                    ]
+                }
+            ],
+            release_notes: [
+                {
+                    group: "Updates",
+                    items: [
+                        { id: "rn_curr", title: "Current Release" },
+                        { id: "rn_arch", title: "Release Archive" }
+                    ]
+                }
+            ]
+        };
+
+        // Shared Prompt Component for AI examples
+        const getSiaPrompt = (prompt) => `
+            <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl p-4 my-8 shadow-sm">
+               <div class="flex items-center gap-2 mb-3 text-slate-700 font-semibold text-[11px] uppercase tracking-wider">
+                 <div class="w-5 h-5 rounded bg-brand-blurple flex items-center justify-center text-white text-[10px] font-bold shadow-sm">T</div>
+                 Ask SIA (Teams or LLM)
+               </div>
+               <code class="text-brand-teal text-[13px] font-mono block leading-relaxed whitespace-pre-wrap">${prompt}</code>
+            </div>
+        `;
+
+        const getRightPaneHeader = (title) => `
+            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                <div class="w-1.5 h-1.5 rounded-full bg-brand-yellow"></div>
+                ${title}
+            </div>
+        `;
+
+        const PAGES = {
+            // == USER GUIDE - PORTAL OVERVIEW (HOME) ==
+            "home": {
+                eyebrow: "Portal Overview",
+                title: "How LinkEye Works",
+                content: `
+                    <div class="text-xl text-slate-500 font-light mb-8 leading-relaxed">
+                        LinkEye is a network observability platform built for the agentic AI era. It gives your enterprise network a voice — translating raw telemetry from hundreds of devices into structured, AI-readable intelligence.
+                    </div>
+                    <div class="markdown">
+                        <h2>The Three-Layer Stack</h2>
+                        <p>Most network monitoring tools give you dashboards. LinkEye gives your network a <strong>semantic layer</strong> — a structured model of your infrastructure that humans and AI systems can both query in plain language.</p>
+                        
+                        <h3>Layer 1 — Ingestion</h3>
+                        <p>LinkEye ingests telemetry from your entire network estate regardless of vendor. It uses SNMP for legacy hardware, REST APIs for contemporary stacks, and streaming telemetry for future readiness. External cloud PoPs monitor your WAN links from outside your network boundary.</p>
+
+                        <h3>Layer 2 — Normalization</h3>
+                        <p><strong>SIAA</strong> (Semantic Infrastructure Abstraction for AI) normalizes raw telemetry into a unified semantic model. It enriches raw device data with context: device roles, hardware lifecycles, and SLA terms. The output is a live network digital twin.</p>
+
+                        <h3>Layer 3 — The MCP Interface</h3>
+                        <p>SIAA exposes your network intelligence through two interfaces: interactive GUI dashboards for human operators, and an MCP (Model Context Protocol) server for AI agents. It exposes controlled Tools like <code>get_device_health()</code> without handing raw logs to your corporate AI.</p>
+
+                        <h2>The Four Operational Pillars</h2>
+                        <p>Use the navigation on the left to explore the workflows within the LinkEye portal:</p>
+                        <ul>
+                            <li><strong>Observability:</strong> The 10,000ft global view, campus/WAN physical health, and the experiential DX layer.</li>
+                            <li><strong>Agentic NetOps:</strong> The AI workforce handling automated troubleshooting and compliance auditing.</li>
+                            <li><strong>CMDB & Config:</strong> The source of truth for assets and configurations.</li>
+                            <li><strong>CIO Insights:</strong> Business, financial, and executive trend reporting.</li>
+                        </ul>
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('Platform Architecture')}
+                    <div class="rp-card border-none shadow-none bg-transparent">
+                        <svg viewBox="0 0 300 400" class="w-full h-auto drop-shadow-md">
+                            <!-- Layer 1 -->
+                            <rect x="10" y="20" width="280" height="90" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>
+                            <text x="150" y="45" text-anchor="middle" fill="#64748B" font-size="10" font-family="sans-serif" font-weight="bold" letter-spacing="1">LAYER 1: INGESTION</text>
+                            <rect x="30" y="60" width="60" height="30" rx="4" fill="#fff" stroke="#CBD5E1"/>
+                            <text x="60" y="78" text-anchor="middle" fill="#0F172A" font-size="9" font-family="sans-serif">Probes</text>
+                            <rect x="120" y="60" width="60" height="30" rx="4" fill="#fff" stroke="#CBD5E1"/>
+                            <text x="150" y="78" text-anchor="middle" fill="#0F172A" font-size="9" font-family="sans-serif">PoPs</text>
+                            <rect x="210" y="60" width="60" height="30" rx="4" fill="#fff" stroke="#CBD5E1"/>
+                            <text x="240" y="78" text-anchor="middle" fill="#0F172A" font-size="9" font-family="sans-serif">APIs</text>
+                            
+                            <!-- Arrow -->
+                            <line x1="150" y1="110" x2="150" y2="140" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 2"/>
+                            <polygon points="146,135 154,135 150,142" fill="#94A3B8"/>
+
+                            <!-- Layer 2 -->
+                            <rect x="10" y="145" width="280" height="110" rx="12" fill="#0F172A"/>
+                            <text x="150" y="170" text-anchor="middle" fill="#FFD230" font-size="10" font-family="sans-serif" font-weight="bold" letter-spacing="1">LAYER 2: SIAA ENGINE</text>
+                            <rect x="30" y="185" width="240" height="25" rx="4" fill="#1E293B"/>
+                            <text x="150" y="202" text-anchor="middle" fill="#94A3B8" font-size="9" font-family="sans-serif">Normalize & Enrich</text>
+                            <rect x="30" y="215" width="240" height="25" rx="4" fill="#0F766E"/>
+                            <text x="150" y="232" text-anchor="middle" fill="#fff" font-size="10" font-family="sans-serif" font-weight="bold">Semantic Network Model</text>
+
+                            <!-- Arrows -->
+                            <line x1="80" y1="255" x2="80" y2="285" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 2"/>
+                            <polygon points="76,280 84,280 80,287" fill="#94A3B8"/>
+                            <line x1="220" y1="255" x2="220" y2="285" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 2"/>
+                            <polygon points="216,280 224,280 220,287" fill="#94A3B8"/>
+
+                            <!-- Layer 3 -->
+                            <rect x="10" y="290" width="135" height="80" rx="12" fill="#F0FDFA" stroke="#0F766E" stroke-width="2"/>
+                            <text x="77" y="315" text-anchor="middle" fill="#0F766E" font-size="10" font-family="sans-serif" font-weight="bold">GUI DASHBOARDS</text>
+                            <text x="77" y="335" text-anchor="middle" fill="#475569" font-size="9" font-family="sans-serif">4 Pillars</text>
+                            <text x="77" y="350" text-anchor="middle" fill="#475569" font-size="9" font-family="sans-serif">Human Operators</text>
+
+                            <rect x="155" y="290" width="135" height="80" rx="12" fill="#EEF2FF" stroke="#3B82F6" stroke-width="2"/>
+                            <text x="222" y="315" text-anchor="middle" fill="#3B82F6" font-size="10" font-family="sans-serif" font-weight="bold">MCP SERVER</text>
+                            <text x="222" y="335" text-anchor="middle" fill="#475569" font-size="9" font-family="sans-serif">LLMs / Agents</text>
+                            <text x="222" y="350" text-anchor="middle" fill="#475569" font-size="9" font-family="sans-serif">Teams Bot</text>
+                        </svg>
+                    </div>
+                `
+            },
+            
+            // == INTEGRATION: GETTING STARTED ==
+            "arch": {
+                eyebrow: "Getting Started",
+                title: "System Architecture",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-8">LinkEye supports two distinct deployment architectures based on your network topology and fault-tolerance requirements.</p>
+                        <h2>Centralized Architecture</h2>
+                        <p>A single internal probe (OVF virtual machine) is deployed at your hub or data center location. All branch sites are monitored from this central vantage point.</p>
+                        <ul>
+                            <li><strong>Best suited for:</strong> Organizations with a hub-and-spoke WAN topology, where branch sites have reliable connectivity back to the data center.</li>
+                            <li><strong>Limitation:</strong> If the hub site loses connectivity, branch monitoring coverage is interrupted.</li>
+                        </ul>
+                        <h2>Distributed Architecture</h2>
+                        <p>A dedicated internal probe is deployed at each site or regional cluster. Each probe monitors its local network environment and reports independently to the LinkEye cloud.</p>
+                        <ul>
+                            <li><strong>Best suited for:</strong> Multi-site enterprises where site-level resilience is critical.</li>
+                            <li><strong>Limitation:</strong> Higher compute overhead (one VM per site or region).</li>
+                        </ul>
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('Architecture Models')}
+                    <div class="rp-card p-5 flex flex-col gap-6">
+                        <div>
+                            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-3">Centralized</div>
+                            <svg viewBox="0 0 200 120" class="w-full">
+                                <rect x="80" y="10" width="40" height="24" rx="4" fill="#0F766E"/>
+                                <text x="100" y="25" fill="white" font-size="10" font-family="sans-serif" text-anchor="middle">Cloud</text>
+                                <path d="M100 34 L100 50" stroke="#94A3B8" stroke-width="2" stroke-dasharray="2 2"/>
+                                <rect x="70" y="50" width="60" height="24" rx="4" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+                                <text x="100" y="65" fill="#0F766E" font-size="9" font-weight="bold" font-family="sans-serif" text-anchor="middle">Hub Probe</text>
+                                <path d="M100 74 L60 90 M100 74 L100 90 M100 74 L140 90" stroke="#CBD5E1" stroke-width="2"/>
+                                <circle cx="60" cy="100" r="8" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5"/>
+                                <circle cx="100" cy="100" r="8" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5"/>
+                                <circle cx="140" cy="100" r="8" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5"/>
+                            </svg>
+                        </div>
+                        <div class="h-px bg-slate-100"></div>
+                        <div>
+                            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-3">Distributed</div>
+                            <svg viewBox="0 0 200 100" class="w-full">
+                                <rect x="80" y="10" width="40" height="24" rx="4" fill="#0F766E"/>
+                                <text x="100" y="25" fill="white" font-size="10" font-family="sans-serif" text-anchor="middle">Cloud</text>
+                                <path d="M100 34 L60 50 M100 34 L140 50" stroke="#94A3B8" stroke-width="2" stroke-dasharray="2 2"/>
+                                <rect x="40" y="50" width="40" height="20" rx="4" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+                                <text x="60" y="63" fill="#0F766E" font-size="8" font-weight="bold" font-family="sans-serif" text-anchor="middle">Site Probe</text>
+                                <rect x="120" y="50" width="40" height="20" rx="4" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+                                <text x="140" y="63" fill="#0F766E" font-size="8" font-weight="bold" font-family="sans-serif" text-anchor="middle">Site Probe</text>
+                                <path d="M60 70 L50 85 M60 70 L70 85 M140 70 L130 85 M140 70 L150 85" stroke="#CBD5E1" stroke-width="2"/>
+                                <circle cx="50" cy="90" r="4" fill="#F1F5F9" stroke="#94A3B8"/>
+                                <circle cx="70" cy="90" r="4" fill="#F1F5F9" stroke="#94A3B8"/>
+                                <circle cx="130" cy="90" r="4" fill="#F1F5F9" stroke="#94A3B8"/>
+                                <circle cx="150" cy="90" r="4" fill="#F1F5F9" stroke="#94A3B8"/>
+                            </svg>
+                        </div>
+                    </div>
+                `
+            },
+            "ports": {
+                eyebrow: "Getting Started",
+                title: "Network & Port Prerequisites",
+                content: `
+                    <div class="markdown">
+                        <p>Complete this checklist before deploying any data collectors. Attempting to deploy without these ports open will result in probe connectivity failures.</p>
+                        <table>
+                            <thead><tr><th>Direction</th><th>Source</th><th>Destination</th><th>Port/Proto</th></tr></thead>
+                            <tbody>
+                                <tr><td>Outbound</td><td>Internal Probe</td><td>linkeye.cloud</td><td>443 TCP</td></tr>
+                                <tr><td>Outbound</td><td>Internal Probe</td><td>collector.linkeye.app</td><td>443 TCP</td></tr>
+                                <tr><td>Inbound</td><td>Network Devices</td><td>Internal Probe</td><td>161 UDP</td></tr>
+                                <tr><td>Outbound</td><td>Internal Probe</td><td>Network Devices</td><td>22 TCP</td></tr>
+                                <tr><td>Outbound</td><td>Internal Probe</td><td>8.8.8.8 / DNS</td><td>53 UDP</td></tr>
+                            </tbody>
+                        </table>
+                        <div class="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-lg text-sm mt-4 shadow-sm flex gap-3 items-start">
+                            <svg class="w-5 h-5 flex-shrink-0 text-amber-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <div>If your environment uses a proxy for outbound HTTPS traffic, the probe must be configured with proxy credentials during initial setup.</div>
+                        </div>
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('Firewall Config')}
+                    <div class="rp-card font-mono text-[11px] leading-relaxed bg-[#0F172A] border-none text-slate-300">
+                        <div class="px-4 py-2 bg-slate-800 border-b border-slate-700 text-slate-300 font-semibold flex items-center gap-2">
+                            <div class="flex gap-1.5"><div class="w-2.5 h-2.5 rounded-full bg-rose-500"></div><div class="w-2.5 h-2.5 rounded-full bg-amber-500"></div><div class="w-2.5 h-2.5 rounded-full bg-emerald-500"></div></div>
+                            <span class="ml-2 text-xs">fw-rules.conf</span>
+                        </div>
+                        <div class="p-4">
+                            <span class="text-slate-500"># Allow Probe to LinkEye Cloud</span><br>
+                            <span class="text-blue-400">permit tcp host</span> PROBE_IP <span class="text-blue-400">any eq</span> 443<br><br>
+                            <span class="text-slate-500"># Allow Probe to resolve DNS</span><br>
+                            <span class="text-blue-400">permit udp host</span> PROBE_IP <span class="text-blue-400">any eq</span> 53<br><br>
+                            <span class="text-slate-500"># Allow SNMP from devices</span><br>
+                            <span class="text-blue-400">permit udp</span> 10.0.0.0/8 <span class="text-blue-400">host</span> PROBE_IP <span class="text-blue-400">eq</span> 161
+                        </div>
+                    </div>
+                `
+            },
+
+            // == INTEGRATION: DATA COLLECTORS ==
+            "probes": {
+                eyebrow: "Data Collectors",
+                title: "Deploying Internal Probes",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-6">Internal Probes collect telemetry from within your firewalled environment.</p>
+                        <h2>Deployment Steps (VMware ESXi)</h2>
+                        <ol>
+                            <li>Download the OVF template from <strong>Settings &gt; Data Collectors</strong>.</li>
+                            <li>In vSphere, click <em>Deploy OVF Template</em>.</li>
+                            <li>Select the downloaded files and map the network interface to your management VLAN.</li>
+                            <li>Power on the VM and access the console.</li>
+                            <li>Enter the <strong>Activation Key</strong> provided in the portal during download.</li>
+                        </ol>
+                        <p>The probe will establish a secure outbound websocket to LinkEye Cloud within 60 seconds.</p>
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('VM Requirements')}
+                    <div class="rp-card">
+                        <div class="rp-hdr"><span class="text-xs font-semibold text-slate-700">Probe Specs</span></div>
+                        <table class="w-full text-left text-xs">
+                            <tbody class="divide-y divide-slate-100">
+                                <tr><td class="p-3 text-slate-500 font-medium bg-slate-50 w-1/3">CPU</td><td class="p-3 font-mono text-slate-800">4 vCPUs</td></tr>
+                                <tr><td class="p-3 text-slate-500 font-medium bg-slate-50">RAM</td><td class="p-3 font-mono text-slate-800">8 GB</td></tr>
+                                <tr><td class="p-3 text-slate-500 font-medium bg-slate-50">Storage</td><td class="p-3 font-mono text-slate-800">100 GB (Thin)</td></tr>
+                                <tr><td class="p-3 text-slate-500 font-medium bg-slate-50">OS</td><td class="p-3 font-mono text-slate-800">Ubuntu 22.04</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `
+            },
+            "pops": {
+                eyebrow: "Data Collectors",
+                title: "External Cloud PoPs",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-6">LinkEye maintains a global fleet of Points of Presence (PoPs) to monitor your WAN links from the outside-in.</p>
+                        <h2>How it works automatically</h2>
+                        <p>When you register a new Site and add a WAN Link with a public IP, LinkEye automatically assigns the two geographically closest Cloud PoPs to monitor it. No deployment or configuration is required on your end.</p>
+                        <ul>
+                            <li><strong>ISP Verification:</strong> If a link drops, the Cloud PoP verifies if it's dead from the outside. If the internal probe also reports it down, the RCA engine concludes an ISP fault.</li>
+                            <li><strong>Global Reach:</strong> PoPs exist across AWS, GCP, and Azure backbones globally.</li>
+                        </ul>
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('PoP Locations')}
+                    <div class="rp-card bg-slate-900 border-none p-4 relative overflow-hidden">
+                        <div class="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-brand-teal to-transparent"></div>
+                        <div class="relative z-10 flex flex-col gap-3">
+                            <div class="flex items-center justify-between text-xs border-b border-slate-700 pb-2">
+                                <span class="text-slate-400">Americas</span>
+                                <span class="text-brand-tealLight font-mono">14 Active</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs border-b border-slate-700 pb-2">
+                                <span class="text-slate-400">EMEA</span>
+                                <span class="text-brand-tealLight font-mono">22 Active</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs pb-1">
+                                <span class="text-slate-400">APAC</span>
+                                <span class="text-brand-tealLight font-mono">18 Active</span>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            "uba": {
+                eyebrow: "Data Collectors",
+                title: "Deploying UBA Agents",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-6">User Behavior Analytics (UBA) Agents simulate real user traffic to measure Digital Experience (DX) for SaaS and internal apps.</p>
+                        <h2>Deployment Strategy</h2>
+                        <p>Unlike endpoint agents (which install on every employee laptop), UBA Agents are deployed on a single dedicated machine per site (e.g., an Intel NUC, Raspberry Pi, or a low-spec Windows VM sitting on the user VLAN).</p>
+                        <h3>Installation (Linux/Debian)</h3>
+                        <pre><code>curl -sL https://pkg.linkeye.app/install.sh | sudo bash -s -- --token YOUR_SITE_TOKEN</code></pre>
+                        <p>Once deployed, configure the SaaS targets in the DX Monitoring section.</p>
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('UBA Topology')}
+                    <div class="rp-card p-5 bg-slate-50 border-dashed border-2">
+                        <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-4 text-center">User VLAN (Site A)</div>
+                        <div class="flex flex-col items-center gap-2">
+                            <div class="px-3 py-1.5 bg-white border border-slate-200 text-slate-700 text-xs rounded shadow-sm font-semibold">UBA Agent (VM/NUC)</div>
+                            <div class="w-0.5 h-4 bg-slate-300"></div>
+                            <div class="px-3 py-1 bg-white border border-slate-200 text-slate-500 text-[10px] rounded font-mono">Access Switch</div>
+                            <div class="w-0.5 h-4 bg-slate-300"></div>
+                            <div class="px-3 py-1.5 bg-slate-900 border border-slate-800 text-white text-xs rounded shadow-sm">Cloud Apps (M365)</div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // == INTEGRATION: ASSET ONBOARDING ==
+            "cmdb_over": {
+                eyebrow: "Asset Onboarding",
+                title: "The CMDB Overview",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-6">The Configuration Management Database (CMDB) maps the physical reality of your network to LinkEye's semantic model.</p>
+                        <h2>The Hierarchy</h2>
+                        <ul>
+                            <li><strong>Sites:</strong> Geographic or logical boundaries (e.g., "London HQ").</li>
+                            <li><strong>Links:</strong> ISP connections associated with a Site.</li>
+                            <li><strong>Devices:</strong> Hardware (routers, switches, firewalls) assigned to a Site.</li>
+                        </ul>
+                        <p>LinkEye's CMDB isn't a static spreadsheet. Once devices are onboarded, the SIAA engine continuously verifies their existence, configuration diffs, and lifecycle states.</p>
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('Data Model')}
+                    <div class="rp-card p-4 space-y-2">
+                        <div class="p-2 bg-slate-50 border border-slate-200 rounded text-sm font-semibold text-slate-700">🏢 Site (London HQ)</div>
+                        <div class="pl-6 space-y-2 border-l-2 border-slate-100 ml-4">
+                            <div class="p-2 bg-blue-50 border border-blue-100 rounded text-xs font-mono text-blue-800">🔗 Link: BT Fiber 1Gbps</div>
+                            <div class="p-2 bg-teal-50 border border-teal-100 rounded text-xs font-mono text-teal-800">🖧 Device: LON-EDGE-01</div>
+                            <div class="p-2 bg-teal-50 border border-teal-100 rounded text-xs font-mono text-teal-800">🖧 Device: LON-CORE-SW</div>
+                        </div>
+                    </div>
+                `
+            },
+            "import": {
+                eyebrow: "Asset Onboarding",
+                title: "Bulk Import (CSV)",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-6">Deploying a global network? Use the CSV importer to onboard hundreds of devices instantly.</p>
+                        <h2>Import Process</h2>
+                        <ol>
+                            <li>Download the CSV Template from the <strong>Assets &gt; Import</strong> screen.</li>
+                            <li>Fill the template ensuring exact matches for enums (e.g., <code>Router</code>, <code>Switch</code>, <code>Firewall</code>).</li>
+                            <li>Upload the file. LinkEye will validate the rows before committing.</li>
+                        </ol>
+                        <h3>Required Fields</h3>
+                        <p><code>Hostname</code>, <code>IP Address</code>, <code>Site ID</code>, <code>Device Type</code>, and <code>SNMP Profile ID</code>.</p>
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('CSV Format')}
+                    <div class="rp-card overflow-x-auto">
+                        <table class="w-full text-left text-[10px] whitespace-nowrap">
+                            <thead class="bg-slate-50 text-slate-500 uppercase border-b border-slate-200">
+                                <tr><th class="p-2">Hostname</th><th class="p-2">IP</th><th class="p-2">Type</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 font-mono text-slate-700">
+                                <tr><td class="p-2">NYC-RTR-1</td><td class="p-2">10.0.1.1</td><td class="p-2">Router</td></tr>
+                                <tr><td class="p-2">NYC-SW-1</td><td class="p-2">10.0.1.2</td><td class="p-2">Switch</td></tr>
+                                <tr><td class="p-2">LON-FW-1</td><td class="p-2">10.2.1.1</td><td class="p-2">Firewall</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `
+            },
+            "manual": {
+                eyebrow: "Asset Onboarding",
+                title: "Manual Device Entry",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-6">For ad-hoc additions or replacements, add devices manually through the UI.</p>
+                        <p>Navigate to <strong>Assets &gt; Devices &gt; + Add Device</strong>. Provide the Management IP and assign it to a pre-configured SNMP Profile.</p>
+                        <p>Once saved, the assigned Internal Probe will immediately attempt a discovery poll. If successful, the device vendor, OS version, and interfaces will auto-populate.</p>
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('Add Device Mockup')}
+                    <div class="rp-card p-4">
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Hostname</label>
+                                <div class="w-full h-8 bg-slate-50 border border-slate-200 rounded flex items-center px-2 text-xs text-slate-700 font-mono">PARIS-EDGE-02</div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Management IP</label>
+                                <div class="w-full h-8 bg-slate-50 border border-slate-200 rounded flex items-center px-2 text-xs text-slate-700 font-mono">192.168.10.1</div>
+                            </div>
+                            <div class="pt-2">
+                                <div class="w-full h-8 bg-brand-teal text-white rounded text-xs font-bold flex items-center justify-center shadow-sm">Save & Poll</div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // == INTEGRATION: DISCOVERY ==
+            "snmp": {
+                eyebrow: "Discovery & Protocols",
+                title: "Configuring SNMP Polling",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-6">SNMP is the backbone of legacy device telemetry. LinkEye supports v2c and v3.</p>
+                        <h2>Best Practices</h2>
+                        <ul>
+                            <li><strong>SNMPv3 Highly Recommended:</strong> Always use AuthPriv (SHA/AES) for encrypted payloads.</li>
+                            <li><strong>Global Profiles:</strong> Define profiles under <em>Settings &gt; Credentials</em>, then apply them to devices. Don't set passwords per-device.</li>
+                            <li><strong>Polling Rate:</strong> LinkEye polls standard metrics (CPU, Mem, Interface utilization) every 60 seconds.</li>
+                        </ul>
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('SNMPv3 Config')}
+                    <div class="rp-card font-mono text-[11px] leading-relaxed bg-[#0F172A] border-none text-slate-300">
+                         <div class="px-4 py-2 bg-slate-800 border-b border-slate-700 text-slate-300 font-semibold flex items-center gap-2">
+                            <span class="text-xs">Cisco IOS-XE</span>
+                        </div>
+                        <div class="p-4 text-slate-300">
+                            snmp-server group LINK_EYE v3 priv read V3_READ<br>
+                            snmp-server user svc_linkeye LINK_EYE v3 auth sha MyAuth priv aes 128 MyPriv
+                        </div>
+                    </div>
+                `
+            },
+            "api": {
+                eyebrow: "Discovery & Protocols",
+                title: "Vendor API Integration",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-6">For modern SD-WAN controllers, wireless controllers, and cloud firewalls, API integrations yield richer data than SNMP.</p>
+                        <h2>Supported Vendors</h2>
+                        <p>LinkEye natively supports API pulls for:</p>
+                        <ul>
+                            <li>Cisco Meraki (Dashboard API)</li>
+                            <li>Fortinet FortiGate/FortiManager</li>
+                            <li>Palo Alto Panorama</li>
+                            <li>Aruba Central</li>
+                            <li>Versa Networks (Director API)</li>
+                        </ul>
+                        <p>Link these under <strong>Settings &gt; Integrations</strong> by providing a read-only API token. The SIAA engine automatically maps the API JSON structures into the unified Semantic Model.</p>
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('API Integrations')}
+                    <div class="rp-card p-2 space-y-1">
+                        <div class="flex items-center justify-between p-2 hover:bg-slate-50 rounded border border-transparent hover:border-slate-100">
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-6 rounded bg-emerald-100 flex items-center justify-center text-emerald-700 text-xs font-bold">M</div>
+                                <span class="text-xs font-semibold text-slate-700">Meraki API</span>
+                            </div>
+                            <span class="text-[9px] font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">Connected</span>
+                        </div>
+                        <div class="flex items-center justify-between p-2 hover:bg-slate-50 rounded border border-transparent hover:border-slate-100">
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-6 rounded bg-blue-100 flex items-center justify-center text-blue-700 text-xs font-bold">P</div>
+                                <span class="text-xs font-semibold text-slate-700">Panorama</span>
+                            </div>
+                            <span class="text-[9px] font-bold uppercase tracking-wider text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded">Warning</span>
+                        </div>
+                    </div>
+                `
+            },
+
+            // == INTEGRATION: AI SETUP ==
+            "siaa": {
+                eyebrow: "Agentic AI Setup",
+                title: "SIAA Engine Overview",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-8">Before configuring any AI integration, understand what SIAA is and what it exposes.</p>
+                        <p><strong>SIAA</strong> (Semantic Infrastructure Abstraction for AI) is LinkEye's middleware layer. It sits between your raw network telemetry and any AI system that wants to reason about your network.</p>
+                        
+                        <h2>What SIAA Does — In Sequence</h2>
+                        <ul>
+                            <li><strong>Ingests</strong> multi-vendor device telemetry from internal probes and external PoPs.</li>
+                            <li><strong>Normalizes</strong> it — translating vendor-specific formats into a unified schema.</li>
+                            <li><strong>Enriches</strong> it — layering in context: device role, SLA contract terms, and historical baselines.</li>
+                            <li><strong>Builds</strong> the Semantic Network Model — a live digital twin of your infrastructure.</li>
+                            <li><strong>Exposes</strong> that model through the MCP server (for AI agents).</li>
+                        </ul>
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('Data Flow')}
+                    <div class="rp-card p-5">
+                        <div class="flex flex-col gap-3">
+                            <div class="flex gap-2 justify-center">
+                                <div class="px-2 py-1 bg-slate-100 text-[10px] rounded text-slate-600 font-mono">SNMP</div>
+                                <div class="px-2 py-1 bg-slate-100 text-[10px] rounded text-slate-600 font-mono">API</div>
+                            </div>
+                            <div class="flex justify-center text-slate-300">↓</div>
+                            <div class="bg-slate-900 rounded-lg p-3 text-center shadow-md">
+                                <div class="text-brand-yellow font-syne font-bold text-xs tracking-wider mb-2">SIAA ENGINE</div>
+                                <div class="flex gap-1 justify-center mb-2">
+                                    <div class="px-1.5 py-0.5 bg-white/10 text-[9px] rounded text-white border border-white/20">Normalize</div>
+                                    <div class="px-1.5 py-0.5 bg-white/10 text-[9px] rounded text-white border border-white/20">Enrich</div>
+                                </div>
+                            </div>
+                            <div class="flex justify-center text-slate-300">↓</div>
+                            <div class="bg-brand-tealLight border border-brand-teal/20 rounded-lg p-2 text-center">
+                                <div class="text-[10px] font-bold text-brand-teal">MCP Server (AI)</div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            "mcp": {
+                eyebrow: "Agentic AI Setup",
+                title: "MCP Server & LLM Connection",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-6">Connect your enterprise LLMs (Claude, ChatGPT Enterprise, Copilot) to LinkEye using the Model Context Protocol (MCP).</p>
+                        <h2>Setup Guide</h2>
+                        <ol>
+                            <li>Generate an MCP API Token in LinkEye under <strong>Settings &gt; AI &gt; Tokens</strong>.</li>
+                            <li>Copy your unique MCP Server URI.</li>
+                            <li>In your LLM framework configuration (e.g., Claude Desktop config), add the LinkEye server.</li>
+                        </ol>
+                        <p>Once connected, the LLM can securely query network context via structured tools without hallucinations.</p>
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('Claude config.json')}
+                    <div class="rp-card font-mono text-[11px] leading-relaxed bg-[#0F172A] border-none text-slate-300 p-4">
+                        {<br>
+                        &nbsp;&nbsp;<span class="text-blue-400">"mcpServers"</span>: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-blue-400">"linkeye"</span>: {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-blue-400">"command"</span>: <span class="text-emerald-400">"npx"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-blue-400">"args"</span>: [<span class="text-emerald-400">"-y"</span>, <span class="text-emerald-400">"@linkeye/mcp"</span>]<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                        &nbsp;&nbsp;}<br>
+                        }
+                    </div>
+                `
+            },
+            "teams": {
+                eyebrow: "Agentic AI Setup",
+                title: "NetClaw Teams Integration",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-6">Interact with the SIA agent directly from Microsoft Teams via NetClaw.</p>
+                        <h2>Installation</h2>
+                        <ol>
+                            <li>Download the LinkEye Teams Manifest ZIP from <strong>Settings &gt; Integrations</strong>.</li>
+                            <li>Upload the app to your Microsoft Teams Admin Center.</li>
+                            <li>Users can now <code>@SIA</code> in authorized channels.</li>
+                        </ol>
+                        <p>Authentication happens seamlessly via Azure AD / Entra ID. RBAC rules in LinkEye strictly apply to Teams conversations.</p>
+                        ${getSiaPrompt('@SIA, is there any packet loss on the NYC MPLS link?\n@SIA, show me active Critical alerts.')}
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('Teams Chat')}
+                    <div class="rp-card p-4 text-xs font-sans">
+                        <div class="flex gap-3 mb-5">
+                            <div class="w-7 h-7 rounded bg-slate-100 flex items-center justify-center text-slate-500 font-bold shrink-0">JD</div>
+                            <div>
+                                <div class="font-bold text-slate-800">John Doe</div>
+                                <div class="text-slate-600 mt-0.5">@SIA what is the status of SG-FW-01?</div>
+                            </div>
+                        </div>
+                        <div class="flex gap-3">
+                            <div class="w-7 h-7 rounded bg-brand-blurple flex items-center justify-center text-white font-bold shrink-0">S</div>
+                            <div>
+                                <div class="font-bold text-slate-800">SIA</div>
+                                <div class="text-slate-600 border-l-2 border-brand-teal pl-2 mt-1 py-1">
+                                    <strong>SG-FW-01</strong> is currently <span class="text-emerald-600 font-bold">UP</span>.<br>
+                                    CPU: 14% | Mem: 45%<br>
+                                    No active alerts in the last 24h.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // == INTEGRATION: ADMIN ==
+            "vendors": {
+                eyebrow: "Administration",
+                title: "Vendor & SLA Configuration",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-6">Track your ISPs, OEMs, and manage SLA parameters to automate financial reporting.</p>
+                        <h2>Adding Vendors</h2>
+                        <p>Map your WAN Links to specific Vendors (e.g., AT&T, Verizon). Add L1 and L2 NOC support emails and phone numbers for rapid escalation during outages.</p>
+                        <h2>SLA Parameters</h2>
+                        <p>Define expected uptime (e.g., 99.99%) and monetary penalty rates per hour of downtime. The CIO Insights module uses this to calculate exact financial credits owed at the end of every month.</p>
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('SLA Definition')}
+                    <div class="rp-card p-4 text-xs space-y-3">
+                        <div class="flex justify-between border-b border-slate-100 pb-2">
+                            <span class="text-slate-500 font-bold">Vendor</span>
+                            <span class="text-slate-800">Vera Broadband</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-100 pb-2">
+                            <span class="text-slate-500 font-bold">Uptime Target</span>
+                            <span class="text-slate-800">99.95%</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-100 pb-2">
+                            <span class="text-slate-500 font-bold">Penalty ($/hr)</span>
+                            <span class="text-slate-800">$1,500</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500 font-bold">Grace Period</span>
+                            <span class="text-slate-800">15 mins</span>
+                        </div>
+                    </div>
+                `
+            },
+            "alerts": {
+                eyebrow: "Administration",
+                title: "Alert Rules & Routing",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-6">Prevent alert fatigue by routing only actionable notifications to the right teams.</p>
+                        <h2>Rule Configuration</h2>
+                        <ul>
+                            <li><strong>Conditions:</strong> E.g., Packet Loss > 5% for 10 minutes.</li>
+                            <li><strong>Scope:</strong> Apply rules globally, to specific Zone Groups (e.g., APAC), or specific device tags.</li>
+                            <li><strong>Actions:</strong> Email distributions, Webhooks to PagerDuty/ServiceNow, or Teams channel pings.</li>
+                        </ul>
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('Routing Rules')}
+                    <div class="rp-card p-3 text-xs">
+                        <div class="mb-3 border border-rose-100 bg-rose-50 p-2 rounded">
+                            <div class="font-bold text-rose-800 mb-1">IF Critical & Zone=APAC</div>
+                            <div class="text-rose-600">THEN email apac-noc@company.com</div>
+                            <div class="text-rose-600">AND Webhook: PagerDuty (High)</div>
+                        </div>
+                        <div class="border border-amber-100 bg-amber-50 p-2 rounded">
+                            <div class="font-bold text-amber-800 mb-1">IF Warning & Link=Broadband</div>
+                            <div class="text-amber-600">THEN Teams Channel #net-ops</div>
+                        </div>
+                    </div>
+                `
+            },
+            "rbac": {
+                eyebrow: "Administration",
+                title: "RBAC & User Management",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-6">Strict, enterprise-grade access control via Role-Based Access Control (RBAC).</p>
+                        <h2>Roles</h2>
+                        <ul>
+                            <li><strong>Global Admin:</strong> Full write access, user management, billing.</li>
+                            <li><strong>Network Engineer:</strong> Write access to devices, links, and alert rules.</li>
+                            <li><strong>NOC Operator:</strong> Read-only observability, can trigger RCA Agent diagnostics.</li>
+                            <li><strong>Executive / Read-Only:</strong> Access only to CIO Insights and Dashboard overviews.</li>
+                        </ul>
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('Permissions Matrix')}
+                    <div class="rp-card overflow-hidden text-[10px]">
+                        <table class="w-full text-center">
+                            <thead class="bg-slate-50 text-slate-500 font-bold uppercase border-b border-slate-200">
+                                <tr><th class="p-2 text-left">Role</th><th class="p-2">Read</th><th class="p-2">Write</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 font-mono text-slate-700">
+                                <tr><td class="p-2 text-left font-bold text-slate-900">Admin</td><td class="p-2 text-emerald-600">✓</td><td class="p-2 text-emerald-600">✓</td></tr>
+                                <tr><td class="p-2 text-left font-bold text-slate-900">Engineer</td><td class="p-2 text-emerald-600">✓</td><td class="p-2 text-emerald-600">✓</td></tr>
+                                <tr><td class="p-2 text-left font-bold text-slate-900">NOC</td><td class="p-2 text-emerald-600">✓</td><td class="p-2 text-rose-500">✗</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `
+            },
+
+            // == USER GUIDE: OBSERVE ==
+            "obs_dash": {
+                eyebrow: "Pillar 1: Observability",
+                title: "Global Dashboards & Events",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-8">The Global Status Map is your primary situational awareness view. It renders the real-time operational health of every registered site as an interactive geographic visualization.</p>
+                        
+                        <h2>Reading the Map</h2>
+                        <table>
+                            <thead>
+                                <tr><th>Pin Color</th><th>Status</th><th>Meaning</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><span class="font-bold text-emerald-600">Green</span></td><td>Healthy</td><td>All links at this site are within SLA thresholds.</td></tr>
+                                <tr><td><span class="font-bold text-amber-500">Yellow</span></td><td>Degraded</td><td>Elevated latency or packet loss.</td></tr>
+                                <tr><td><span class="font-bold text-rose-600">Red</span></td><td>Critical</td><td>Link completely down or breaching SLA.</td></tr>
+                            </tbody>
+                        </table>
+
+                        <h2>Live Events & Logs</h2>
+                        <p>The Live Events feed is a real-time, chronological log of all platform-wide system state changes, hardware alarms, and configuration events. It retains 90 days of history for compliance auditing.</p>
+
+                        ${getSiaPrompt('@SIA give me a morning brief of my network\n@SIA show me all sites in Critical status right now')}
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('Map View')}
+                    <div class="rp-card bg-slate-50 h-48 relative flex items-center justify-center">
+                        <svg class="absolute inset-0 w-full h-full text-slate-200 drop-shadow-sm" viewBox="0 0 400 200" fill="currentColor">
+                           <path d="M50 80 Q100 60 150 90 T250 80 T350 110 L350 200 L50 200 Z" />
+                        </svg>
+                        <div class="absolute top-[40%] left-[30%]">
+                            <div class="w-3 h-3 bg-rose-500 rounded-full shadow-[0_0_8px_rgba(244,63,94,0.6)] animate-pulse"></div>
+                            <div class="text-[9px] font-bold text-slate-700 mt-1 absolute -left-2">NYC</div>
+                        </div>
+                        <div class="absolute top-[50%] left-[70%]">
+                            <div class="w-3 h-3 bg-emerald-500 rounded-full shadow-[0_0_8px_rgba(16,185,129,0.4)]"></div>
+                            <div class="text-[9px] font-bold text-slate-700 mt-1 absolute -left-1">SG</div>
+                        </div>
+                    </div>
+                `
+            },
+            "obs_phys": {
+                eyebrow: "Pillar 1: Observability",
+                title: "Campus & WAN Health",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-6">Monitor the physical layer of your environment. Edge routers, switches, APs, and the raw WAN pipes connecting them.</p>
+                        <h2>Dynamic Topologies</h2>
+                        <p>LinkEye uses LLDP/CDP and routing tables to automatically draw your site topologies. Instantly see if a distribution switch failure is isolating a wing of your office.</p>
+                        <h2>WAN Circuit Metrics</h2>
+                        <p>View 60-second resolution graphs for Latency, Jitter, and Packet Loss for every WAN link. Identify micro-flaps that traditional 5-minute polling systems miss entirely.</p>
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('WAN Metrics')}
+                    <div class="rp-card p-4">
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-xs font-bold text-slate-700">NYC-MPLS-01</span>
+                            <span class="text-[9px] font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">UP</span>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-[10px] text-slate-500 mb-1"><span>Latency</span><span class="font-mono text-emerald-600 font-bold">14ms</span></div>
+                                <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div class="bg-emerald-500 w-1/4 h-full"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10px] text-slate-500 mb-1"><span>Packet Loss</span><span class="font-mono text-emerald-600 font-bold">0%</span></div>
+                                <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div class="bg-emerald-500 w-0 h-full"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            "obs_dx": {
+                eyebrow: "Pillar 1: Observability",
+                title: "DX Monitoring",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-8">DX (Digital Experience) Monitoring answers the question: <em>why is this application slow, and exactly where in the delivery path is the problem?</em></p>
+                        
+                        <h2>The Capabilities</h2>
+                        <ul>
+                            <li><strong>Application Monitoring:</strong> SaaS apps (O365, Salesforce) and internal portals — response time and availability.</li>
+                            <li><strong>Trace Path Analysis:</strong> Hop-by-hop latency across the full delivery path from campus to cloud.</li>
+                            <li><strong>Speed Testing:</strong> Download/upload throughput vs. contracted ISP bandwidth.</li>
+                        </ul>
+
+                        <h2>Trace Path Breakdown</h2>
+                        <p>When Application Monitoring shows a site with degraded performance, Trace Path Analysis tells you exactly which hop is responsible.</p>
+                        <table>
+                            <thead>
+                                <tr><th>Hop Type</th><th>If High Latency Here</th><th>Action</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Campus LAN hops</td><td>Internal network issue</td><td>Investigate via topology view</td></tr>
+                                <tr><td>WAN edge (CPE)</td><td>SD-WAN path selection issue</td><td>Review SD-WAN config</td></tr>
+                                <tr><td>ISP backbone hops</td><td>ISP routing problem</td><td>Open ISP ticket</td></tr>
+                            </tbody>
+                        </table>
+                        
+                        ${getSiaPrompt('@SIA why is Salesforce slow for users in the London office?\n@SIA trace the path from the London office to Salesforce')}
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('Trace Path')}
+                    <div class="rp-card p-4">
+                        <div class="text-[10px] text-slate-400 mb-4 border-b border-slate-100 pb-2 uppercase tracking-wide">Target: <span class="text-slate-800 font-mono font-bold lowercase">sf.salesforce.com</span></div>
+                        <div class="relative pl-4 border-l border-slate-200 ml-2 space-y-4">
+                            <div class="relative">
+                                <div class="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-white"></div>
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <div class="text-[11px] font-bold text-slate-800">Campus LAN</div>
+                                        <div class="text-[9px] text-slate-400 font-mono">LON-CORE-SW</div>
+                                    </div>
+                                    <div class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 rounded">2ms</div>
+                                </div>
+                            </div>
+                            <div class="relative">
+                                <div class="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-4 ring-white shadow-[0_0_8px_rgba(244,63,94,0.5)]"></div>
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <div class="text-[11px] font-bold text-slate-800">ISP Backbone</div>
+                                        <div class="text-[9px] text-slate-400 font-mono">Transit: 62.3.0.1</div>
+                                    </div>
+                                    <div class="text-[10px] font-bold text-rose-600 bg-rose-50 border border-rose-100 px-1.5 rounded">185ms</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // == USER GUIDE: AGENTIC NETOPS ==
+            "agent_rca": {
+                eyebrow: "Pillar 2: Agentic NetOps",
+                title: "The RCA Agent",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-8">When a WAN link goes DOWN or a site shows Critical status, the RCA Agent runs an automated diagnostic sequence that would otherwise require a trained engineer to perform manually.</p>
+                        
+                        <h2>Diagnostic Sequence</h2>
+                        <ul>
+                            <li><strong>Physical interface verification</strong> — confirms if the local interface on the CE router is physically up.</li>
+                            <li><strong>Provider Edge (PE) reachability</strong> — probes the ISP's PE router. If unreachable, the fault is on the ISP side.</li>
+                            <li><strong>CE configuration</strong> — verifies local BGP or static routing config is correct and unchanged.</li>
+                            <li><strong>Flap detection</strong> — reviews the last 60 minutes for micro-outage patterns.</li>
+                        </ul>
+
+                        <h2>Reading the Verdict</h2>
+                        <p>The RCA Agent outputs a plain-language verdict: what failed, the probable cause, and the recommended action. You can click <strong>Export RCA Summary</strong> to generate a formatted incident summary for ServiceNow or your ISP.</p>
+
+                        ${getSiaPrompt('@SIA run diagnostics on the NYC-02 MPLS link\n@SIA summarize the RCA findings for the Singapore link failure')}
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('Live Agent Output')}
+                    <div class="rp-card flex flex-col">
+                        <div class="bg-slate-50 border-b border-slate-200 px-4 py-2 flex items-center gap-2">
+                            <div class="w-2 h-2 rounded-full bg-brand-teal animate-pulse"></div>
+                            <span class="text-[10px] font-bold text-slate-600 uppercase tracking-wider">RCA Run: NYC-02</span>
+                        </div>
+                        <div class="p-4 space-y-3">
+                            <div class="flex items-center gap-3">
+                                <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                <div class="text-[11px] text-slate-700">Physical Interface Check</div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                <div class="text-[11px] font-bold text-slate-900">PE Reachability (ISP Side)</div>
+                            </div>
+                            
+                            <div class="mt-4 bg-rose-50 border border-rose-100 rounded-lg p-3">
+                                <div class="text-[10px] font-bold text-rose-800 uppercase mb-1 tracking-wide">AI Verdict: ISP-Side Fault</div>
+                                <div class="text-[11px] text-rose-900/80 leading-relaxed">PE unreachable. Local CE config verified and operational. Recommended action: Open ticket with ISP NOC.</div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            "agent_comp": {
+                eyebrow: "Pillar 2: Agentic NetOps",
+                title: "The Compliance Agent",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-6">The Compliance Agent acts as your autonomous security and hardware lifecycle auditor.</p>
+                        <h2>Automated Tasks</h2>
+                        <ul>
+                            <li><strong>EOS/EOL Tracking:</strong> Cross-references discovered device models against OEM (Cisco, Juniper, Fortinet) databases to flag impending End-of-Support dates.</li>
+                            <li><strong>Vulnerability Management (CVEs):</strong> Continuously maps running OS versions against NVD databases to highlight Critical and High CVEs without manual scanning.</li>
+                            <li><strong>Drift Analysis:</strong> Reports when live configurations deviate from the approved Golden Standard baselines.</li>
+                        </ul>
+                        ${getSiaPrompt('@SIA, are there any Critical CVEs in the London office?\n@SIA generate an EOS report for all Access Switches.')}
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('Compliance Output')}
+                    <div class="rp-card p-4">
+                        <div class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 border-b border-slate-100 pb-2">CVE Scan: Active</div>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="font-mono text-slate-600 font-semibold">LON-FW-01</span>
+                                <span class="text-[9px] font-bold uppercase tracking-wider text-rose-600 bg-rose-50 border border-rose-100 px-1.5 py-0.5 rounded">CVE-2024-3400</span>
+                            </div>
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="font-mono text-slate-600 font-semibold">NYC-CORE-02</span>
+                                <span class="text-[9px] font-bold uppercase tracking-wider text-amber-600 bg-amber-50 border border-amber-100 px-1.5 py-0.5 rounded">CVE-2023-20198</span>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // == USER GUIDE: CMDB & CONFIG ==
+            "cmdb_inv": {
+                eyebrow: "Pillar 3: CMDB & Config",
+                title: "Asset Inventory",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-8">The Asset Inventory is a live registry of every device LinkEye has discovered and is actively monitoring. Unlike a manual spreadsheet, it reflects the actual state of your network.</p>
+                        
+                        <h2>Filtering Capabilities</h2>
+                        <p>Search by Site Group, Device Type (Router, Switch, FW, SD-WAN), Vendor, Status, and Lifecycle Status.</p>
+                        
+                        <h2>Topology vs. Baseline</h2>
+                        <p>Use the <strong>Compare vs. Baseline</strong> toggle to overlay the current discovered topology against a saved snapshot. Any new, removed, or altered devices are highlighted immediately to surface unauthorized network changes.</p>
+
+                        ${getSiaPrompt('@SIA list all Fortinet firewalls deployed in the Singapore zone\n@SIA give me a count of all access points currently in Degraded state')}
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('CMDB Registry')}
+                    <div class="rp-card">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50 text-[9px] uppercase tracking-wider text-slate-500 font-bold border-b border-slate-200">
+                                <tr>
+                                    <th class="px-3 py-2">Hostname</th>
+                                    <th class="px-3 py-2">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-[11px] text-slate-700 font-mono">
+                                <tr class="border-b border-slate-100">
+                                    <td class="px-3 py-2 font-bold text-brand-teal">SG-CORE</td>
+                                    <td class="px-3 py-2"><span class="text-[9px] font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">UP</span></td>
+                                </tr>
+                                <tr class="border-b border-slate-100">
+                                    <td class="px-3 py-2 font-bold text-brand-teal">NYC-SW</td>
+                                    <td class="px-3 py-2"><span class="text-[9px] font-bold uppercase tracking-wider text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded">DEG</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `
+            },
+            "cmdb_diff": {
+                eyebrow: "Pillar 3: CMDB & Config",
+                title: "Configuration Management",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-6">LinkEye acts as an automated backup vault and visual diff tool for your configurations.</p>
+                        <h2>Daily Backups</h2>
+                        <p>If SSH/API access is granted, the Internal Probe takes a midnight snapshot of the running configuration of every managed switch, router, and firewall.</p>
+                        <h2>Diff Viewer</h2>
+                        <p>Select any two historical dates for a device to instantly see a color-coded line-by-line comparison of additions (green) and deletions (red).</p>
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('Config Diff')}
+                    <div class="rp-card bg-[#0F172A] border-none font-mono text-[10px] leading-relaxed">
+                        <div class="p-3">
+                            <div class="text-slate-500">interface GigabitEthernet0/1</div>
+                            <div class="bg-rose-900/30 text-rose-400 border-l-2 border-rose-500 pl-2">- permit ip 10.0.0.0/8</div>
+                            <div class="bg-emerald-900/30 text-emerald-400 border-l-2 border-emerald-500 pl-2">+ permit ip 10.1.0.0/16</div>
+                            <div class="bg-emerald-900/30 text-emerald-400 border-l-2 border-emerald-500 pl-2">+ permit ip 10.2.0.0/16</div>
+                            <div class="text-slate-500">exit</div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // == USER GUIDE: CIO INSIGHTS ==
+            "cio_trends": {
+                eyebrow: "Pillar 4: CIO Insights",
+                title: "Availability & Bandwidth Trends",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-6">Abstracting technical noise into strategic capacity and performance planning.</p>
+                        <h2>Availability Matrix</h2>
+                        <p>A high-level grid showing 30-day or 90-day uptime percentages for all global regions. Quickly identify if "EMEA" is structurally less reliable than "APAC" this quarter.</p>
+                        <h2>Bandwidth Utilization Projections</h2>
+                        <p>Based on historical telemetry, SIAA projects when specific WAN links will hit 85% capacity limits. This gives procurement teams a 90-day lead time to provision upgrades before users feel the impact.</p>
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('Bandwidth Forecast')}
+                    <div class="rp-card p-4">
+                        <div class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 border-b border-slate-100 pb-2">NYC-10G</div>
+                        <div class="flex h-20 items-end gap-1.5 mb-2">
+                            <div class="flex-1 bg-brand-teal/30 h-[40%] rounded-t"></div>
+                            <div class="flex-1 bg-brand-teal/50 h-[50%] rounded-t"></div>
+                            <div class="flex-1 bg-brand-teal/80 h-[65%] rounded-t"></div>
+                            <div class="flex-1 bg-amber-400 h-[88%] rounded-t"></div>
+                            <div class="flex-1 bg-rose-400 opacity-60 h-[95%] rounded-t border-t-2 border-dashed border-rose-600"></div>
+                        </div>
+                        <div class="text-[10px] text-slate-500 text-center font-semibold mt-3">Projected Exhaustion: 14 Days</div>
+                    </div>
+                `
+            },
+            "cio_econ": {
+                eyebrow: "Pillar 4: CIO Insights",
+                title: "WAN Economics",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-8">WAN Economics translates verified network downtime directly into financial accountability. It calculates the exact monetary credit owed for ISP SLA violations.</p>
+                        
+                        <h2>The Calculation Engine</h2>
+                        <ul>
+                            <li>Records every minute of downtime via internal probe and cloud PoPs.</li>
+                            <li>Subtracts contractual grace periods and planned maintenance windows.</li>
+                            <li>Multiplies remaining breach minutes by the SLA penalty rate ($/hr).</li>
+                        </ul>
+                        
+                        <h2>Exporting Dispute Reports</h2>
+                        <p>Generate presentation-ready PDFs containing the breach timeline, trace path evidence, and final credit calculation. These are admissible as contractual evidence to your ISP's account team.</p>
+
+                        ${getSiaPrompt('@SIA calculate the SLA breach credits owed by Vera Broadband for June 2026')}
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('SLA Audit (June)')}
+                    <div class="rp-card p-4">
+                        <div class="flex justify-between items-end border-b border-slate-100 pb-3 mb-3">
+                            <div>
+                                <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Total Credits Owed</div>
+                                <div class="text-2xl font-syne font-bold text-rose-600">$1,633.34</div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center text-[11px]">
+                                <div class="font-bold text-slate-800">Vera Broadband <span class="font-normal text-slate-400 ml-1">107 min</span></div>
+                                <div class="font-mono text-rose-600 font-bold">$891.67</div>
+                            </div>
+                            <div class="flex justify-between items-center text-[11px]">
+                                <div class="font-bold text-slate-800">Global Transit <span class="font-normal text-slate-400 ml-1">89 min</span></div>
+                                <div class="font-mono text-amber-600 font-bold">$741.67</div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            "cio_report": {
+                eyebrow: "Pillar 4: CIO Insights",
+                title: "Executive Reporting",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-6">Automate the generation and distribution of PDF and CSV reports for management.</p>
+                        <h2>Scheduling</h2>
+                        <p>Under <strong>Insights &gt; Reports</strong>, set schedules (e.g., Every Monday at 8 AM) to distribute a summary of Network Health, Uptime, and Active Threats directly to a distribution list.</p>
+                        <p>Reports are white-labeled by default, ensuring they are boardroom-ready without requiring manual collation in Excel.</p>
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('Report Templates')}
+                    <div class="rp-card p-3 space-y-2">
+                        <div class="flex items-center justify-between p-2 border border-slate-100 bg-slate-50 rounded">
+                            <div class="flex items-center gap-2">
+                                <svg class="w-4 h-4 text-rose-500" fill="currentColor" viewBox="0 0 20 20"><path d="M4 2v16h12V6l-4-4H4zm8 5V3.5L15.5 7H12z"/></svg>
+                                <span class="text-xs font-semibold text-slate-700">Weekly Uptime.pdf</span>
+                            </div>
+                            <span class="text-[9px] text-slate-400 uppercase font-bold">Scheduled</span>
+                        </div>
+                        <div class="flex items-center justify-between p-2 border border-slate-100 bg-slate-50 rounded">
+                            <div class="flex items-center gap-2">
+                                <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path d="M4 2v16h12V6l-4-4H4zm8 5V3.5L15.5 7H12z"/></svg>
+                                <span class="text-xs font-semibold text-slate-700">Asset_Export.csv</span>
+                            </div>
+                            <span class="text-[9px] text-slate-400 uppercase font-bold">Manual</span>
+                        </div>
+                    </div>
+                `
+            },
+
+            // == RELEASE NOTES ==
+            "rn_curr": {
+                eyebrow: "Updates",
+                title: "Current Release",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-6">LinkEye v3.1.0 — Deployed May 2026</p>
+                        <h2>Major Features</h2>
+                        <ul>
+                            <li><strong>SIAA Engine v2:</strong> Processing pipeline rewritten in Rust for 4x faster normalization.</li>
+                            <li><strong>Teams Bot GA:</strong> NetClaw integration is now out of beta and available for all Enterprise tiers.</li>
+                            <li><strong>Custom Dashboards:</strong> Users can now pin arbitrary charts to a custom personal dashboard.</li>
+                        </ul>
+                        <h2>Bug Fixes</h2>
+                        <ul>
+                            <li>Fixed an issue where Arista eAPI integrations timed out on large topology pulls.</li>
+                            <li>Resolved CSV import failing when latitude/longitude fields were left blank.</li>
+                        </ul>
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('Version Timeline')}
+                    <div class="rp-card p-5 text-xs">
+                        <div class="flex gap-4 mb-5">
+                            <div class="w-2.5 h-2.5 mt-1 rounded-full bg-brand-teal ring-4 ring-teal-50 shrink-0"></div>
+                            <div>
+                                <div class="font-bold text-slate-900 text-sm">v3.1.0 <span class="ml-2 bg-brand-tealLight text-brand-teal text-[9px] px-1.5 py-0.5 rounded uppercase tracking-wider font-bold">Current</span></div>
+                                <div class="text-slate-500 mt-0.5">May 2026</div>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 mb-5 opacity-50">
+                            <div class="w-2.5 h-2.5 mt-1 rounded-full bg-slate-300 shrink-0"></div>
+                            <div>
+                                <div class="font-bold text-slate-900 text-sm">v3.0.5</div>
+                                <div class="text-slate-500 mt-0.5">March 2026</div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            "rn_arch": {
+                eyebrow: "Updates",
+                title: "Release Archive",
+                content: `
+                    <div class="markdown">
+                        <p class="text-lg text-slate-600 mb-6">Historical release notes and platform changelogs.</p>
+                        
+                        <h3>v3.0.5 (March 2026)</h3>
+                        <ul>
+                            <li>Added Versa Networks API support.</li>
+                            <li>Improved RCA Engine latency in complex mesh topologies.</li>
+                        </ul>
+                        
+                        <h3>v3.0.0 (January 2026)</h3>
+                        <ul>
+                            <li>Major Platform Overhaul.</li>
+                            <li>Introduced DX Monitoring Suite (Trace Path, Speed Testing).</li>
+                            <li>Deprecated legacy SNMPv1 support.</li>
+                        </ul>
+                    </div>
+                `,
+                rightPane: `
+                    ${getRightPaneHeader('Archive Stats')}
+                    <div class="rp-card p-6 text-center border-none bg-slate-50">
+                        <div class="text-5xl font-syne font-bold text-slate-300">42</div>
+                        <div class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-2">Total Releases</div>
+                        <div class="text-[10px] text-slate-400 mt-2">Since 2023</div>
+                    </div>
+                `
+            }
+        };
+
+        let currentTab = 'user_guide'; // Default Load State
+        let currentPage = 'home';
+        let flatIA = [];
+
+        // Build flat array for Prev/Next logic
+        function buildFlatIA() {
+            flatIA = [];
+            Object.keys(IA_TREE).forEach(tab => {
+                IA_TREE[tab].forEach(group => {
+                    group.items.forEach(item => {
+                        flatIA.push({ id: item.id, tab: tab, title: item.title });
+                    });
+                });
+            });
+        }
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            
+            // Update Top Toggle Styling
+            document.querySelectorAll('.top-tab').forEach(el => {
+                el.classList.remove('bg-white', 'shadow-sm', 'text-slate-900');
+                el.classList.add('text-slate-500');
+            });
+            const activeTab = document.getElementById(`tab-${tabId}`);
+            if(activeTab) {
+                activeTab.classList.remove('text-slate-500');
+                activeTab.classList.add('bg-white', 'shadow-sm', 'text-slate-900');
+            }
+
+            // Render Sidebar
+            renderSidebar(tabId);
+
+            // Determine page to load
+            let pageToLoad;
+            if (tabId === 'user_guide') {
+                pageToLoad = 'home';
+            } else {
+                pageToLoad = IA_TREE[tabId][0].items[0].id;
+            }
+
+            const isCurrentPageInTab = IA_TREE[tabId].some(group => group.items.some(item => item.id === currentPage));
+            
+            if (!isCurrentPageInTab) {
+                loadPage(pageToLoad);
+            } else {
+                loadPage(currentPage); 
+            }
+        }
+
+        function renderSidebar(tabId) {
+            const container = document.getElementById('sidebar-content');
+            let html = '';
+            
+            IA_TREE[tabId].forEach(group => {
+                html += `
+                    <div class="mb-4">
+                        <div class="nav-group-label">${group.group}</div>
+                        <nav class="flex flex-col gap-0.5">
+                `;
+                group.items.forEach(item => {
+                    html += `
+                            <button id="nav-${item.id}" onclick="loadPage('${item.id}')" class="nav-link text-left px-3 py-1.5 rounded-r-md rounded-l-sm focus:outline-none w-full truncate font-medium">
+                                ${item.title}
+                            </button>
+                    `;
+                });
+                html += `
+                        </nav>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        function loadPage(pageId) {
+            currentPage = pageId;
+            
+            // Silently switch tabs if needed
+            const targetTabInfo = flatIA.find(item => item.id === pageId);
+            if (targetTabInfo && targetTabInfo.tab !== currentTab) {
+                currentTab = targetTabInfo.tab;
+                document.querySelectorAll('.top-tab').forEach(el => {
+                    el.classList.remove('bg-white', 'shadow-sm', 'text-slate-900');
+                    el.classList.add('text-slate-500');
+                });
+                const activeTab = document.getElementById(`tab-${currentTab}`);
+                if(activeTab) {
+                    activeTab.classList.remove('text-slate-500');
+                    activeTab.classList.add('bg-white', 'shadow-sm', 'text-slate-900');
+                }
+                renderSidebar(currentTab);
+            }
+
+            const pageData = PAGES[pageId];
+
+            // Update active state in sidebar
+            document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+            const activeNav = document.getElementById(`nav-${pageId}`);
+            if (activeNav) activeNav.classList.add('active');
+
+            // Trigger reflow animation
+            const mainContent = document.getElementById('main-content');
+            const rightPane = document.getElementById('right-pane-content');
+            
+            mainContent.classList.remove('fade-enter');
+            rightPane.classList.remove('fade-enter');
+            void mainContent.offsetWidth; // trigger reflow
+            
+            // Calculate Prev/Next
+            const currentIndex = flatIA.findIndex(item => item.id === pageId);
+            const prevItem = currentIndex > 0 ? flatIA[currentIndex - 1] : null;
+            const nextItem = currentIndex < flatIA.length - 1 ? flatIA[currentIndex + 1] : null;
+
+            let prevHtml = prevItem ? `
+                <button onclick="loadPage('${prevItem.id}')" class="group flex flex-col items-start gap-1 p-4 rounded-xl border border-slate-100 hover:border-brand-teal/30 hover:bg-brand-tealLight/30 transition-all text-left w-[48%]">
+                    <span class="text-[10px] uppercase tracking-wider text-slate-400 group-hover:text-brand-teal transition-colors">← Previous</span>
+                    <span class="text-sm font-semibold text-slate-700 group-hover:text-slate-900">${prevItem.title}</span>
+                </button>` : `<div class="w-[48%]"></div>`;
+            
+            let nextHtml = nextItem ? `
+                <button onclick="loadPage('${nextItem.id}')" class="group flex flex-col items-end gap-1 p-4 rounded-xl border border-slate-100 hover:border-brand-teal/30 hover:bg-brand-tealLight/30 transition-all text-right w-[48%]">
+                    <span class="text-[10px] uppercase tracking-wider text-slate-400 group-hover:text-brand-teal transition-colors">Next Section →</span>
+                    <span class="text-sm font-semibold text-slate-700 group-hover:text-slate-900">${nextItem.title}</span>
+                </button>` : `<div class="w-[48%]"></div>`;
+
+            // Render Content
+            mainContent.innerHTML = `
+                <div class="text-[10px] font-bold text-brand-teal uppercase tracking-widest mb-4 flex items-center gap-2">
+                    <div class="w-1 h-4 bg-brand-yellow rounded-full"></div>
+                    ${pageData.eyebrow}
+                </div>
+                <h1 class="text-4xl font-syne font-bold text-slate-900 tracking-tight mb-8">${pageData.title}</h1>
+                ${pageData.content}
+                
+                <div class="mt-20 pt-8 flex justify-between items-center gap-4">
+                    ${prevHtml}
+                    ${nextHtml}
+                </div>
+            `;
+            
+            rightPane.innerHTML = pageData.rightPane;
+
+            mainContent.classList.add('fade-enter');
+            rightPane.classList.add('fade-enter');
+            
+            // Scroll to top using the correct container
+            document.getElementById('main-scroll').scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            buildFlatIA();
+            switchTab('user_guide'); // Start on User Guide (Home)
+        });
+
+    </script>
+</body>
+</html>
